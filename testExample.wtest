@@ -1,9 +1,57 @@
-import example.pepita
+import profesion.* // Asegurate de que el nombre coincida con tu archivo .wlk
 
-describe "group of tests for pepita" {
+describe "Tests de la Etapa 1 - Profesionales y Empresas" {
 
-  test "pepita has initial energy" {
-    assert.equals(100, pepita.energy())
-  }
+    // 1. Instanciación de Universidades (Constantes accesibles para todos los tests)
+    const sanMartin = new Universidad(provinciaDondeReside = "Buenos Aires", honorariosPorHora = 3500)
+    const rosario = new Universidad(provinciaDondeReside = "Santa Fe", honorariosPorHora = 2800)
+    const corrientes = new Universidad(provinciaDondeReside = "Corrientes", honorariosPorHora = 4200)
+    const hurlingham = new Universidad(provinciaDondeReside = "Buenos Aires", honorariosPorHora = 8800)
 
+    // 2. Instanciación de Profesionales
+    const juana = new ProfesionalUniversitario(universidad = rosario)
+    const melina = new ProfesionalLitoral(universidad = corrientes)
+    const rocio = new ProfesionalLibre(universidad = hurlingham, sueldoLibre = 5000, provincias = #{"Santa Fe", "Córdoba", "Buenos Aires"})
+    const luciana = new ProfesionalLibre(universidad = rosario, sueldoLibre = 3200, provincias = #{"Santa Fe", "Entre Ríos"})
+
+    // 3. Instanciación de la Empresa
+    const empresa = new EmpresaDeServicios(honorariosDeReferencia = 3500)
+
+    // 4. Configuración inicial requerida para todos los tests
+    method initialize() {
+        empresa.contratarEmpleado(juana)
+        empresa.contratarEmpleado(melina)
+        empresa.contratarEmpleado(rocio)
+        empresa.contratarEmpleado(luciana)
+    }
+
+    test "Cantidad de profesionales estudiaron en una determinada universidad" {
+        assert.equals(2, empresa.cantidadProfesionalesDeDeterminadaUniversidad(rosario))
+        assert.equals(1, empresa.cantidadProfesionalesDeDeterminadaUniversidad(hurlingham))
+        assert.equals(0, empresa.cantidadProfesionalesDeDeterminadaUniversidad(sanMartin))
+    }
+
+    test "Colección de profesionales caros (honorarios mayores a 3500)" {
+        assert.equals(#{rocio}, empresa.profesionalesCaros())
+    }
+
+    test "Conjunto de las universidades formadoras sin repetidos" {
+        assert.equals(#{rosario, corrientes, hurlingham}, empresa.universidadesDeProfesionalesContratados())
+    }
+
+    test "Profesional más barato de la empresa" {
+        assert.equals(juana, empresa.profesionalMasBarato())
+    }
+
+    test "La empresa es inicialmente de gente acotada" {
+        assert.that(empresa.esDeGenteAcotada())
+    }
+
+    test "La empresa deja de ser de gente acotada cuando Luciana aprende nuevas provincias" {
+        // Agregamos provincias mutando el estado interno del profesional libre
+        luciana.provincias().add("Corrientes")
+        luciana.provincias().add("Misiones")
+
+        assert.notThat(empresa.esDeGenteAcotada())
+    }
 }
